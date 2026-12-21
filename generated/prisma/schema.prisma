@@ -1,0 +1,1081 @@
+generator client {
+  provider   = "prisma-client-js"
+  engineType = "library"
+  output     = "../generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id              String    @id @default(uuid())
+  username        String    @unique
+  passwordHash    String
+  email           String    @unique
+  name            String
+  role            String
+  employeeId      String?
+  dept            String?
+  position        String?
+  avatar          String?
+  gender          String?
+  status          String    @default("PENDING_ACTIVATION")
+  activationToken String?   @unique
+  tokenExpiry     DateTime?
+  isEmailVerified Boolean   @default(false)
+  emailVerifiedAt DateTime?
+  isFirstLogin    Boolean   @default(true)
+  isIntern        Boolean   @default(false)
+  isActive        Boolean   @default(true)
+
+  passwordResetToken   String?   @unique
+  passwordResetExpires DateTime?
+  loginAttempts        Int       @default(0)
+  lockedUntil          DateTime?
+  lastLoginAt          DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  notifications Notification[]
+
+  @@index([role])
+  @@index([dept])
+  @@index([isActive])
+  @@index([status])
+  @@index([activationToken])
+}
+
+model Employee {
+  id              String    @id @default(uuid())
+  employeeNumber  String    @unique
+  firstName       String
+  lastName        String
+  fullName        String
+  email           String    @unique
+  phone           String?
+  nationalId      String?   @unique
+  kraPin          String?   @unique
+  dob             DateTime?
+  gender          String
+  employmentType  String    @default("Permanent")
+  dept            String
+  position        String
+  grade           String?
+  joinDate        DateTime
+  contractEndDate DateTime?
+  salary          Float?
+  bankName        String?
+  bankAccount     String?
+  nhifNo          String?
+  shifNo          String?
+  nssfNo          String?
+  supervisorId    String?
+  isIntern        Boolean   @default(false)
+  isActive        Boolean   @default(true)
+  postalAddress   String?
+
+  institution                  String?
+  course                       String?
+  yearOfStudy                  String?
+  attachmentStartDate          DateTime?
+  attachmentEndDate            DateTime?
+  directSupervisor             String?
+  emergencyContactName         String?
+  emergencyPhone               String?
+  emergencyContactRelationship String?
+  emergencyContactAddress      String?
+  bloodGroup                   String?
+  physicalAddress              String?
+  address                      String?
+  maritalStatus                String?
+  nationality                  String?
+  passportNumber               String?
+  religion                     String?
+  disability                   String?
+  personalEmail                String?
+  alternatePhone               String?
+  region                       String?
+  dutyStation                  String?
+  workSchedule                 String?
+  probationEndDate             DateTime?
+  confirmationDate             DateTime?
+  supervisorName               String?
+  bankBranch                   String?
+  bankAccountName              String?
+  bankAccountNumber            String?
+  bankMethod                   String?
+  bankPrimary                  Boolean   @default(false)
+  nextOfKinName                String?
+  nextOfKinRelationship        String?
+  nextOfKinPhone               String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  qualifications         Qualification[]
+  trainingRequests       TrainingRequest[]
+  notifications          Notification[]
+  performanceSubmissions PerformanceSubmission[]
+  internAppraisals       InternAppraisal[]
+
+  @@index([dept])
+  @@index([employmentType])
+  @@index([isActive])
+}
+
+model Session {
+  id        String   @id @default(uuid())
+  userId    String
+  token     String   @unique
+  ipAddress String?
+  userAgent String?
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([token])
+  @@index([userId])
+}
+
+model LeavePolicy {
+  id                 String   @id @default(uuid())
+  type               String   @unique
+  label              String
+  entitlement        Int
+  internEntitlement  Int
+  accrualRate        Float
+  maxCarryover       Int      @default(0)
+  internMaxCarryover Int?
+  unpaidAllowed      Boolean  @default(false)
+  caseBased          Boolean  @default(false)
+  daysMode           String?
+  notes              String?
+  color              String
+  icon               String
+  requiresDocument   Boolean  @default(false)
+  requiresReason     Boolean  @default(true)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@index([type])
+}
+
+model LeaveBalance {
+  id          String    @id @default(uuid())
+  employeeId  String
+  policyId    String
+  fiscalYear  String
+  entitlement Int
+  taken       Int       @default(0)
+  remaining   Int
+  carryover   Int       @default(0)
+  expiryDate  DateTime?
+  updatedAt   DateTime  @updatedAt
+
+  @@unique([employeeId, policyId, fiscalYear])
+  @@index([employeeId])
+}
+
+model LeaveRequest {
+  id                              String    @id @default(uuid())
+  reference                       String?
+  employeeId                      String
+  employeeName                    String
+  dept                            String
+  position                        String
+  employeeType                    String
+  gender                          String
+  type                            String
+  startDate                       DateTime
+  endDate                         DateTime
+  days                            Int
+  reason                          String?
+  status                          String    @default("Pending")
+  submittedOn                     DateTime  @default(now())
+  dutyDelegate                    String?
+  handoverNotes                   String?
+  contactWhileAway                String?
+  addressWhileAway                String?
+  payrollNumber                   String?
+  applicantLeaveAddress           String?
+  previousLeaveFrom               DateTime?
+  previousLeaveTo                 DateTime?
+  salaryPaymentMethod             String?
+  salaryPaymentAddress            String?
+  salaryPaymentStation            String?
+  leaveAllowanceRequested         Boolean?
+  salaryAdvanceRequested          Boolean?
+  applicantSignature              String?
+  hodSignature                    String?
+  hodDesignation                  String?
+  hodRecommendation               String?
+  hodRecommendationDetails        String?
+  supportingDocumentName          String?
+  hasDocument                     Boolean   @default(false)
+  hodApprovedBy                   String?
+  hodApprovedOn                   DateTime?
+  hosApprovedBy                   String?
+  hosApprovedOn                   DateTime?
+  hosComment                      String?
+  approvedBy                      String?
+  approvedOn                      DateTime?
+  rejectionReason                 String?
+  rejectedBy                      String?
+  rejectedStage                   String?
+  reviewRequested                 Boolean   @default(false)
+  reviewComment                   String?
+  reviewNewStart                  DateTime?
+  reviewNewEnd                    DateTime?
+  reviewBy                        String?
+  reviewDate                      DateTime?
+  hosDigitalSignatureId           String?
+  hrNotifiedAt                    DateTime?
+  hrCommentSeenAt                 DateTime?
+  computationDownloadedByHR       Boolean   @default(false)
+  computationDownloadedByEmployee Boolean   @default(false)
+  computationDownloadedByHOD      Boolean   @default(false)
+  computationAvailableAt          DateTime?
+  calendarHighlightedAt           DateTime?
+  updatedAt                       DateTime  @updatedAt
+
+  @@index([employeeId])
+  @@index([status])
+}
+
+model LeaveComputationDownload {
+  id             String   @id @default(uuid())
+  leaveRequestId String
+  downloadedBy   String
+  downloaderRole String
+  downloadedAt   DateTime @default(now())
+  format         String   @default("PDF")
+  ipAddress      String?
+
+  @@index([leaveRequestId])
+}
+
+model TrainingProgram {
+  id          String   @id @default(uuid())
+  title       String
+  dept        String
+  trainer     String
+  mode        String   @default("Physical")
+  cost        Float
+  capacity    Int
+  enrolled    Int      @default(0)
+  startDate   DateTime
+  endDate     DateTime
+  status      String   @default("Upcoming")
+  venue       String?
+  description String?
+  objectives  String   @default("[]")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  enrollments TrainingEnrollment[]
+
+  @@index([dept])
+  @@index([status])
+}
+
+model TrainingEnrollment {
+  id                String    @id @default(uuid())
+  programId         String
+  employeeId        String
+  enrolledDate      DateTime  @default(now())
+  completionStatus  String    @default("Enrolled")
+  completionDate    DateTime?
+  score             Int?
+  attendancePercent Float?
+
+  program TrainingProgram @relation(fields: [programId], references: [id], onDelete: Cascade)
+
+  @@unique([programId, employeeId])
+  @@index([programId])
+  @@index([employeeId])
+}
+
+model TrainingRequest {
+  id                 String   @id @default(uuid())
+  employeeId         String
+  employeeEmail      String?
+  courseRequested    String
+  source             String?
+  priority           String   @default("Medium")
+  targetYear         Int?
+  trainingProvider   String
+  trainingMode       String   @default("Physical")
+  regNo              String?
+  estimatedCost      Float
+  proformaInvoice    String?
+  admissionLetter    String?
+  preferredStartDate DateTime
+  preferredEndDate   DateTime
+  justification      String
+  expectedOutcomes   String?
+  previousTraining   Boolean  @default(false)
+  status             String   @default("Submitted")
+  currentStage       String   @default("HOD")
+  dateSubmitted      DateTime @default(now())
+
+  hrApprovedBy                    String?
+  hrApprovedOn                    DateTime?
+  hosApprovedBy                   String?
+  hosApprovedOn                   DateTime?
+  reviewComment                   String?
+  reviewedBy                      String?
+  reviewedOn                      DateTime?
+  hodNotified                     Boolean   @default(false)
+  hodNotifiedOn                   DateTime?
+  hosDigitalSignatureId           String?
+  hosComment                      String?
+  financeApprovedBy               String?
+  financeApprovedOn               DateTime?
+  rejectReason                    String?
+  rejectedBy                      String?
+  rejectedStage                   String?
+  assignedProgramId               String?
+  computationDownloadedByHR       Boolean   @default(false)
+  computationDownloadedByEmployee Boolean   @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  employee Employee? @relation(fields: [employeeId], references: [id])
+
+  @@index([employeeId])
+  @@index([status])
+  @@index([currentStage])
+  @@index([hrApprovedBy])
+  @@index([hosApprovedBy])
+}
+
+model TrainingRecord {
+  id                  String    @id @default(uuid())
+  employeeId          String
+  employeeName        String
+  dept                String
+  courseName          String
+  provider            String
+  completionDate      DateTime
+  certStatus          String    @default("Missing")
+  certUploadDate      DateTime?
+  certFileUrl         String?
+  expiryDate          DateTime?
+  daysToExpiry        Int?
+  hoursAwarded        Int       @default(0)
+  cost                Float     @default(0)
+  daysSinceCompletion Int       @default(0)
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  @@index([employeeId])
+}
+
+model TrainingEvaluation {
+  id                String    @id @default(uuid())
+  programId         String
+  employeeId        String
+  evalDate          DateTime  @default(now())
+  l1Rating          Int
+  l1Feedback        String?
+  l2PreScore        Int       @default(0)
+  l2PostScore       Int       @default(0)
+  l2CertUploaded    Boolean   @default(false)
+  l2Status          String
+  l3Status          String    @default("Pending")
+  l3AssessmentDate  DateTime?
+  l3ManagerRating   Int?
+  l3Application     Int?
+  l3Confidence      Int?
+  l3LessSupervision Int?
+  l3SharesLearning  Int?
+  l3Notes           String?
+  l4KPI             String?
+  l4Before          String?
+  l4After           String?
+  l4Improvement     String?
+  l4ROI             String?
+  l4MetricsImproved Boolean   @default(false)
+  l4Notes           String?
+  completedDate     DateTime?
+  createdAt         DateTime  @default(now())
+
+  @@unique([programId, employeeId])
+}
+
+model WorkPlan {
+  id             String   @id @default(uuid())
+  employeeId     String
+  title          String
+  objective      String
+  target         String
+  progress       Int      @default(0)
+  dueDate        DateTime
+  status         String   @default("Not Started")
+  quarter        String
+  year           Int
+  linkedTargetId String?
+  tasks          String   @default("[]")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  kpis KPI[]
+
+  @@index([employeeId])
+}
+
+model WorkPlanTask {
+  id             String   @id @default(uuid())
+  workPlanId     String
+  title          String
+  objective      String
+  expectedOutput String
+  startDate      DateTime
+  endDate        DateTime
+  remarks        String?
+  status         String   @default("Not Started")
+  weeklyProgress String   @default("[]")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([workPlanId])
+}
+
+model QuarterlyTarget {
+  id                 String   @id @default(uuid())
+  employeeId         String
+  title              String
+  quarter            String
+  year               Int
+  target             String
+  kpiMeasurement     String?
+  expectedOutcome    String?
+  completionTimeline String?
+  weight             Int      @default(0)
+  progress           Int      @default(0)
+  status             String   @default("Not Started")
+  score              Int?
+  linkedWorkPlanId   String?
+  linkedDeptTargetId String?
+  supervisorComments String?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@index([employeeId])
+}
+
+model KPI {
+  id                String    @id @default(uuid())
+  employeeId        String
+  title             String
+  description       String?
+  targetValue       String
+  currentValue      String?
+  measurementMethod String?
+  frequency         String    @default("Quarterly")
+  performanceScore  Int       @default(0)
+  progress          Int       @default(0)
+  targetDeadline    DateTime?
+  linkedWorkPlanId  String?
+  linkedGoalId      String?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  workPlan WorkPlan?    @relation(fields: [linkedWorkPlanId], references: [id])
+  goal     CompanyGoal? @relation(fields: [linkedGoalId], references: [id])
+
+  @@index([employeeId])
+}
+
+model IndividualPerformanceIndicator {
+  id                  String   @id @default(uuid())
+  workPlanId          String
+  workPlanTaskId      String?
+  employeeId          String
+  indicatorName       String
+  indicator           String
+  baseline            String
+  target              String
+  current             String
+  unit                String
+  progress            Int      @default(0)
+  measurementCriteria String?
+  expectedPerformance String?
+  ratingScale         String?
+  supervisorRating    Int?
+  supervisorComment   String?
+  taskTitle           String?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  @@index([workPlanId])
+  @@index([employeeId])
+}
+
+model Appraisal {
+  id                     String    @id @default(uuid())
+  employeeId             String
+  period                 String
+  status                 String    @default("PendingSelfAssessment")
+  overallRating          Float?
+  overallScore           Int?
+  grade                  String?
+  supervisor             String?
+  submittedDate          DateTime?
+  hodApprovedDate        DateTime?
+  hodComments            String?
+  selfAssessmentComments String?
+  pipStatus              String    @default("None")
+  createdAt              DateTime  @default(now())
+  updatedAt              DateTime  @updatedAt
+
+  @@index([employeeId])
+  @@index([status])
+}
+
+model PerformanceSubmission {
+  id            String    @id @default(uuid())
+  employeeId    String
+  submittedBy   String
+  status        String    @default("SubmittedToHOD")
+  submittedAt   DateTime  @default(now())
+  reviewedBy    String?
+  reviewedAt    DateTime?
+  reviewComment String?
+  approvedAt    DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  employee        Employee         @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  internAppraisal InternAppraisal?
+
+  @@index([employeeId])
+  @@index([status])
+}
+
+model InternAppraisal {
+  id                      String   @id @default(uuid())
+  performanceSubmissionId String   @unique
+  employeeId              String
+  submittedBy             String
+  formData                String
+  status                  String   @default("SubmittedToHR")
+  submittedAt             DateTime @default(now())
+  createdAt               DateTime @default(now())
+  updatedAt               DateTime @updatedAt
+
+  performanceSubmission PerformanceSubmission @relation(fields: [performanceSubmissionId], references: [id], onDelete: Cascade)
+  employee              Employee              @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@index([employeeId])
+  @@index([status])
+}
+
+model GoalRating {
+  id          String   @id @default(uuid())
+  appraisalId String
+  goalId      String
+  goalType    String
+  selfRating  Int
+  selfComment String?
+  hodRating   Int?
+  hodComment  String?
+  createdAt   DateTime @default(now())
+
+  @@index([appraisalId])
+}
+
+model PerformanceImprovementPlan {
+  id               String   @id @default(uuid())
+  employeeId       String
+  triggerRating    Float
+  appraisalPeriod  String
+  startDate        DateTime
+  endDate          DateTime
+  duration         String
+  improvementAreas String   @default("[]")
+  actionPlan       String
+  successMetrics   String
+  status           String   @default("Active")
+  supervisor       String?
+  aiGenerated      Boolean  @default(false)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@index([employeeId])
+  @@index([status])
+}
+
+model PIPCheckIn {
+  id        String   @id @default(uuid())
+  pipId     String
+  date      DateTime @default(now())
+  author    String
+  progress  Int
+  notes     String?
+  createdAt DateTime @default(now())
+
+  @@index([pipId])
+}
+
+model PIPInitiation {
+  id              String   @id @default(uuid())
+  pipId           String
+  initiatedByRole String
+  initiatedById   String?
+  aiGenerated     Boolean  @default(false)
+  triggerType     String?
+  triggerDetails  String?
+  createdAt       DateTime @default(now())
+
+  @@index([pipId])
+}
+
+model PerformanceComment {
+  id            String    @id @default(uuid())
+  employeeId    String
+  itemType      String
+  itemId        String
+  itemTitle     String
+  commentBy     String
+  commentById   String?
+  commentByRole String
+  comment       String
+  read          Boolean   @default(false)
+  readAt        DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([employeeId])
+}
+
+model PerformanceVisibility {
+  id                      String   @id @default(uuid())
+  employeeId              String
+  viewerRole              String
+  viewerId                String?
+  canViewWorkPlans        Boolean  @default(true)
+  canViewKPIs             Boolean  @default(true)
+  canViewIPIs             Boolean  @default(true)
+  canViewQuarterlyTargets Boolean  @default(true)
+  canViewPIPs             Boolean  @default(true)
+  canAddComments          Boolean  @default(true)
+  createdAt               DateTime @default(now())
+
+  @@unique([employeeId, viewerRole, viewerId])
+}
+
+model PayrollRecord {
+  id                 String    @id @default(uuid())
+  employeeId         String
+  month              Int
+  year               Int
+  basicSalary        Float
+  houseAllowance     Float     @default(0)
+  transportAllowance Float     @default(0)
+  otherAllowances    Float     @default(0)
+  grossPay           Float
+  paye               Float     @default(0)
+  nhif               Float     @default(0)
+  nssf               Float     @default(0)
+  otherDeductions    Float     @default(0)
+  netPay             Float
+  payDate            DateTime?
+  status             String    @default("Draft")
+  processedBy        String?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  @@unique([employeeId, month, year])
+  @@index([month, year])
+}
+
+model RecruitmentRequisition {
+  id             String    @id @default(uuid())
+  position       String
+  dept           String
+  employmentType String    @default("Permanent")
+  vacancies      Int       @default(1)
+  justification  String
+  requiredByDate DateTime
+  status         String    @default("Draft")
+  requestedBy    String
+  approvedBy     String?
+  approvedOn     DateTime?
+  jobDescription String?
+  requirements   String    @default("[]")
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([dept])
+  @@index([status])
+}
+
+model Candidate {
+  id             String    @id @default(uuid())
+  requisitionId  String?
+  name           String
+  email          String
+  phone          String?
+  position       String
+  dept           String
+  status         String    @default("New")
+  interviewDate  DateTime?
+  interviewScore Int?
+  interviewNotes String?
+  offerStatus    String?
+  offerDate      DateTime?
+  cvUrl          String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([requisitionId])
+  @@index([status])
+}
+
+model DisciplinaryCase {
+  id                   String    @id @default(uuid())
+  caseNumber           String    @unique
+  employeeId           String?
+  employeeName         String
+  dept                 String
+  offenceType          String
+  offenceDate          DateTime
+  description          String
+  status               String    @default("Open")
+  severity             String    @default("Minor")
+  investigatingOfficer String?
+  hearingDate          DateTime?
+  outcome              String?
+  penalty              String?
+  appealDeadline       DateTime?
+  closedDate           DateTime?
+  createdBy            String
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  @@index([employeeId])
+  @@index([status])
+}
+
+model TerminationRequest {
+  id                 String    @id @default(uuid())
+  employeeId         String
+  employeeName       String
+  dept               String
+  terminationType    String
+  terminationDate    DateTime
+  reason             String
+  status             String    @default("Pending")
+  initiatedBy        String
+  approvedBy         String?
+  approvedOn         DateTime?
+  noticePeriod       Int       @default(0)
+  finalSettlement    Float?
+  exitInterviewDate  DateTime?
+  exitInterviewNotes String?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  @@index([employeeId])
+  @@index([status])
+}
+
+model CompanyGoal {
+  id          String   @id @default(uuid())
+  kra         String
+  title       String
+  description String
+  target      String
+  fiscalYear  String
+  progress    Int      @default(0)
+  createdBy   String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  kpis KPI[]
+
+  @@index([fiscalYear])
+}
+
+model UwezoObjective {
+  id          String   @id @default(uuid())
+  title       String
+  description String
+  fiscalYear  String
+  createdAt   DateTime @default(now())
+
+  @@index([fiscalYear])
+}
+
+model DepartmentTarget {
+  id                   String   @id @default(uuid())
+  dept                 String
+  title                String
+  description          String
+  quarter              String
+  expectedOutcomes     String
+  deadline             DateTime
+  priority             String   @default("Medium")
+  measurableObjectives String
+  progress             Int      @default(0)
+  status               String   @default("Pending")
+  createdBy            String?
+  employeeId           String?
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  @@index([dept])
+}
+
+model SharedDepartmentTarget {
+  id                   String    @id @default(uuid())
+  dept                 String
+  title                String
+  description          String?
+  quarter              String
+  expectedOutcomes     String?
+  deadline             DateTime?
+  priority             String    @default("Medium")
+  measurableObjectives String?
+  progress             Int       @default(0)
+  status               String    @default("Pending")
+  fiscalYear           String
+  createdByHodId       String?
+  alignedToOrgGoalId   String?
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  @@index([dept])
+  @@index([fiscalYear])
+}
+
+model Department {
+  id          String   @id @default(uuid())
+  name        String   @unique
+  code        String   @unique
+  hodId       String?
+  description String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([isActive])
+}
+
+model AuditLog {
+  id         String   @id @default(uuid())
+  userId     String?
+  userName   String?
+  action     String
+  entityType String
+  entityId   String?
+  oldValue   String?
+  newValue   String?
+  ipAddress  String?
+  userAgent  String?
+  createdAt  DateTime @default(now())
+
+  @@index([userId])
+  @@index([action])
+}
+
+model Notification {
+  id            String    @id @default(uuid())
+  userId        String
+  title         String
+  message       String
+  type          String    @default("info")
+  link          String?
+  referenceId   String?
+  referenceType String?
+  isRead        Boolean   @default(false)
+  readAt        DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  user     User?     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  employee Employee? @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([isRead])
+  @@index([createdAt])
+}
+
+model SystemConfig {
+  id        String   @id @default(uuid())
+  key       String   @unique
+  value     String
+  updatedBy String?
+  updatedAt DateTime @updatedAt
+
+  @@index([key])
+}
+
+model Holiday {
+  id          String   @id @default(uuid())
+  date        DateTime @unique
+  name        String
+  isRecurring Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  @@index([date])
+}
+
+model Document {
+  id         String   @id @default(uuid())
+  employeeId String?
+  title      String
+  fileUrl    String
+  fileType   String
+  fileSize   Int?
+  category   String
+  uploadedBy String
+  uploadedAt DateTime @default(now())
+  metadata   String?
+
+  @@index([employeeId])
+  @@index([category])
+}
+
+model GradeScale {
+  id          String   @id @default(uuid())
+  grade       String   @unique
+  label       String
+  minScore    Int
+  maxScore    Int
+  description String?
+  createdAt   DateTime @default(now())
+}
+
+model HODAccount {
+  id                 String    @id @default(uuid())
+  userId             String    @unique
+  username           String    @unique
+  dept               String
+  phone              String?
+  passwordChangedAt  DateTime?
+  mustChangePassword Boolean   @default(true)
+  createdByAdminId   String?
+  isActive           Boolean   @default(true)
+  loginCode          String?   @unique
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  @@index([userId])
+  @@index([dept])
+}
+
+model DepartmentHODAssignment {
+  id           String    @id @default(uuid())
+  departmentId String
+  hodUserId    String
+  assignedBy   String
+  assignedAt   DateTime  @default(now())
+  endedAt      DateTime?
+  isActive     Boolean   @default(true)
+  notes        String?
+
+  @@index([departmentId])
+  @@index([hodUserId])
+}
+
+model PromotionRecord {
+  id            String   @id @default(uuid())
+  employeeId    String
+  fromRole      String
+  toRole        String
+  fromDept      String?
+  toDept        String?
+  effectiveDate DateTime @default(now())
+  authorizedBy  String
+  notes         String?
+  createdAt     DateTime @default(now())
+
+  @@index([employeeId])
+}
+
+model PasswordResetLog {
+  id          String   @id @default(uuid())
+  userId      String
+  resetBy     String
+  resetReason String?
+  ipAddress   String?
+  createdAt   DateTime @default(now())
+
+  @@index([userId])
+}
+
+model EmployeePasswordResetRequest {
+  id                    String    @id @default(uuid())
+  employeeId            String
+  requestedByAdminId    String
+  reason                String?
+  newPasswordHash       String
+  mustChangeOnNextLogin Boolean   @default(true)
+  fulfilledAt           DateTime?
+  ipAddress             String?
+  createdAt             DateTime  @default(now())
+
+  @@index([employeeId])
+}
+
+model Qualification {
+  id           String   @id @default(uuid())
+  employeeId   String
+  type         String?
+  institution  String?
+  award        String?
+  fieldOfStudy String?
+  year         String?
+  verified     Boolean  @default(false)
+  employee     Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([employeeId])
+}
+
+model HROfficeConfig {
+  id        String   @id @default(uuid())
+  key       String   @unique
+  value     String?
+  updatedBy String?
+  updatedAt DateTime @updatedAt
+  createdAt DateTime @default(now())
+
+  @@index([key])
+}
+
+model HRStampAuditLog {
+  id          String   @id @default(uuid())
+  action      String
+  performedBy String
+  ipAddress   String?
+  createdAt   DateTime @default(now())
+
+  @@index([performedBy])
+}
+
+model DigitalSignature {
+  id            String    @id @default(uuid())
+  documentType  String
+  documentId    String
+  signedBy      String
+  signerName    String
+  signerRole    String
+  signerTitle   String
+  signedAt      DateTime  @default(now())
+  ipAddress     String?
+  isValid       Boolean   @default(true)
+  revokedAt     DateTime?
+  revokedBy     String?
+  signatureHash String?
+  metadata      String?
+
+  @@unique([documentType, documentId])
+  @@index([documentId])
+}

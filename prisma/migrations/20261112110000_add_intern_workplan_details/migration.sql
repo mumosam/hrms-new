@@ -1,0 +1,10 @@
+ALTER TABLE "WorkPlan" ADD COLUMN "keyResultArea" TEXT;
+ALTER TABLE "WorkPlan" ADD COLUMN "specificActivities" TEXT;
+ALTER TABLE "WorkPlan" ADD COLUMN "expectedOutputs" TEXT;
+ALTER TABLE "WorkPlan" ADD COLUMN "expectedOutcomes" TEXT;
+ALTER TABLE "WorkPlan" ADD COLUMN "performanceIndicators" TEXT;
+ALTER TABLE "WorkPlan" ADD COLUMN "annualTargets" TEXT;
+ALTER TABLE "WorkPlan" ADD COLUMN "weight" REAL;
+ALTER TABLE "WorkPlan" ADD COLUMN "startDate" DATETIME;
+ALTER TABLE "WorkPlan" ADD COLUMN "supervisor" TEXT;
+ALTER TABLE "WorkPlan" ADD COLUMN "requiredResources" TEXT;

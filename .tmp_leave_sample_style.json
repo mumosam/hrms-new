@@ -1,0 +1,121 @@
+{
+  "input": "C:\\Users\\ADMIN\\Downloads\\Leave Letter Sample.docx",
+  "fonts_by_char_count": {
+    "Tahoma": 2544,
+    "Consolas": 32
+  },
+  "direct_run_formatting_runs": 114,
+  "direct_paragraph_formatting_paragraphs": 54,
+  "heading_like_paragraphs_not_heading_style": [
+    {
+      "para_index": 4,
+      "text": "                                           SECRETARIAT",
+      "style": "Normal"
+    },
+    {
+      "para_index": 15,
+      "text": "APPLICATION FOR ANNUAL LEAVE",
+      "style": "Normal"
+    },
+    {
+      "para_index": 18,
+      "text": "PART I",
+      "style": "Normal"
+    },
+    {
+      "para_index": 19,
+      "text": "(To be Completed by the Applicant)",
+      "style": "Normal"
+    },
+    {
+      "para_index": 33,
+      "text": "                                                                                    Signature of Applicant ",
+      "style": "No Spacing"
+    },
+    {
+      "para_index": 35,
+      "text": "PART II",
+      "style": "Normal"
+    },
+    {
+      "para_index": 36,
+      "text": "(To be Completed by Head of Department)",
+      "style": "Normal"
+    },
+    {
+      "para_index": 52,
+      "text": "PART III",
+      "style": "Normal"
+    },
+    {
+      "para_index": 53,
+      "text": "(To be Completed by the Head of Secretariat where applicable)",
+      "style": "Normal"
+    },
+    {
+      "para_index": 60,
+      "text": "                                                                AHADI YETU KAZI KWAKO",
+      "style": "Footer"
+    }
+  ],
+  "examples": {
+    "direct_paragraph_formatting": [
+      {
+        "para_index": 1,
+        "text": "",
+        "style": "Normal"
+      },
+      {
+        "para_index": 2,
+        "text": "\t\t",
+        "style": "Normal"
+      },
+      {
+        "para_index": 3,
+        "text": "",
+        "style": "Normal"
+      },
+      {
+        "para_index": 4,
+        "text": "                                           SECRETARIAT",
+        "style": "Normal"
+      },
+      {
+        "para_index": 5,
+        "text": "\t\t\t\t\t  \tP. O. Box 42009-00100, \n\t\t\t\t\t  \tNAIROBI.\t\t\t\t\t\t             \tE-MAIL:info@uwezo.go.ke ",
+        "style": "Normal"
+      }
+    ],
+    "direct_run_formatting": [
+      {
+        "para_index": 2,
+        "run_text": "\t",
+        "style": "Normal"
+      },
+      {
+        "para_index": 2,
+        "run_text": "\t",
+        "style": "Normal"
+      },
+      {
+        "para_index": 4,
+        "run_text": "                                           SECRETARIAT",
+        "style": "Normal"
+      },
+      {
+        "para_index": 5,
+        "run_text": "\t",
+        "style": "Normal"
+      },
+      {
+        "para_index": 5,
+        "run_text": "\t",
+        "style": "Normal"
+      }
+    ]
+  },
+  "notes": [
+    "Direct formatting is not always wrong, but it often causes inconsistent output when templates change.",
+    "Heading-like paragraphs not using Heading styles can break TOC and accessibility."
+  ]
+}
